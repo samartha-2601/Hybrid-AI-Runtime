@@ -3,6 +3,8 @@ from fastapi import FastAPI, HTTPException
 
 from app.schemas.generate import GenerateRequest
 
+from app.routing.router import route_prompt
+
 from app.models.ollama_model import generate_with_ollama
 from app.models.openai_model import generate_with_openai
 from app.models.anthropic_model import generate_with_anthropic
@@ -25,7 +27,7 @@ def root():
 @app.post("/generate")
 def generate(request: GenerateRequest):
 
-    provider = request.provider.lower()
+    provider = route_prompt(request.prompt)
 
     try:
 
@@ -45,7 +47,7 @@ def generate(request: GenerateRequest):
             )
 
         return {
-            "provider": provider,
+            "provider_selected": provider,
             "response": result
         }
 
