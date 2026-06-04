@@ -13,7 +13,8 @@ from app.models.anthropic_model import generate_with_anthropic
 
 from app.analytics.metrics import (
     record_metric,
-    request_metrics
+    request_metrics, 
+    get_analytics
 )
 
 load_dotenv()
@@ -90,3 +91,7 @@ def generate(request: GenerateRequest):
 @app.get("/metrics")
 def get_metrics():
     return request_metrics
+
+@app.get("/analytics")
+def analytics():
+    return get_analytics()
