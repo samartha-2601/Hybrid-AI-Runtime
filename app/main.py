@@ -11,6 +11,9 @@ from app.models.ollama_model import generate_with_ollama
 from app.models.openai_model import generate_with_openai
 from app.models.anthropic_model import generate_with_anthropic
 
+from app.agents.schemas import AgentRequest
+from app.agents.planner import create_plan
+
 from app.analytics.metrics import (
     record_metric,
     request_metrics, 
@@ -92,6 +95,57 @@ def generate(request: GenerateRequest):
             status_code=500,
             detail=str(e)
         )
+    
+@app.post("/agent")
+def run_agent(request: AgentRequest):
+
+    plan_result = create_plan(request.task)
+
+    plan_text = plan_result["plan_text"]
+
+    execution_prompt = f"""
+Task:
+{request.task}
+
+Plan:
+{plan_text}
+
+Follow the plan and provide
+a complete answer.
+"""
+
+    routing_decision = route_prompt(
+        execution_prompt
+    )
+
+    provider = routing_decision[
+        "provider"
+    ]
+
+    if provider == "ollama":
+
+        result = generate_with_ollama(
+            execution_prompt
+        )
+
+    elif provider == "openai":
+
+        result = generate_with_openai(
+            execution_prompt
+        )
+
+    else:
+
+        result = generate_with_anthropic(
+            execution_prompt
+        )
+
+    return {
+        "task": request.task,
+        "generated_plan": plan_text,
+        "provider_selected": provider,
+        "response": result
+    }
 
 
 @app.get("/metrics")
