@@ -6,9 +6,16 @@ from app.models.openai_model import (
 def create_plan(task: str):
 
     planner_prompt = f"""
-You are an AI planning system.
+You are an AI planning system for a Hybrid AI Platform.
 
-Break the task into 4-6 numbered steps.
+Generate 4-6 concise execution steps.
+
+Rules:
+- Keep each step under 15 words.
+- Focus only on completing the user's task.
+- Do not generate project plans.
+- Do not generate implementation plans.
+- Return only numbered steps.
 
 Task:
 {task}

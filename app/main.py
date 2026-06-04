@@ -14,6 +14,9 @@ from app.models.anthropic_model import generate_with_anthropic
 from app.agents.schemas import AgentRequest
 from app.agents.planner import create_plan
 
+from app.tools.tool_router import select_tool
+from app.tools.analytics_tool import analytics_tool
+
 from app.analytics.metrics import (
     record_metric,
     request_metrics, 
@@ -103,12 +106,25 @@ def run_agent(request: AgentRequest):
 
     plan_text = plan_result["plan_text"]
 
+    selected_tool = select_tool(request.task)
+
+    tool_result = None
+
+    if selected_tool == "analytics":
+        tool_result = analytics_tool()
+
     execution_prompt = f"""
 Task:
 {request.task}
 
 Plan:
 {plan_text}
+
+Tool Selected:
+{selected_tool}
+
+Tool Output:
+{tool_result}
 
 Follow the plan and provide
 a complete answer.
@@ -141,11 +157,15 @@ a complete answer.
         )
 
     return {
-        "task": request.task,
-        "generated_plan": plan_text,
-        "provider_selected": provider,
-        "response": result
-    }
+    "task": request.task,
+    "generated_plan": plan_text,
+    "tool_selected": selected_tool,
+    "provider_selected": provider,
+    "routing_reason": routing_decision["reason"],
+    "deployment": routing_decision["deployment"],
+    "estimated_cost": routing_decision["estimated_cost"],
+    "response": result
+}
 
 
 @app.get("/metrics")
