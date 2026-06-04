@@ -16,6 +16,7 @@ from app.agents.planner import create_plan
 
 from app.tools.tool_router import select_tool
 from app.tools.analytics_tool import analytics_tool
+from app.tools.tool_registry import execute_tool
 
 from app.analytics.metrics import (
     record_metric,
@@ -108,10 +109,8 @@ def run_agent(request: AgentRequest):
 
     selected_tool = select_tool(request.task)
 
-    tool_result = None
+    tool_result = execute_tool(selected_tool)
 
-    if selected_tool == "analytics":
-        tool_result = analytics_tool()
 
     execution_prompt = f"""
 Task:

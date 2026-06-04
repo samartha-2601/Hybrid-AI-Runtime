@@ -2,13 +2,31 @@ def select_tool(task: str):
 
     task_lower = task.lower()
 
-    if "analytics" in task_lower:
-        return "analytics"
+    calculator_keywords = [
+        "calculate",
+        "average",
+        "sum",
+        "total",
+        "percentage"
+    ]
 
-    if "metrics" in task_lower:
-        return "analytics"
+    analytics_keywords = [
+        "analytics",
+        "metrics",
+        "routing",
+        "providers"
+    ]
 
-    if "latency" in task_lower:
+    if any(
+        keyword in task_lower
+        for keyword in calculator_keywords
+    ):
+        return "calculator"
+
+    if any(
+        keyword in task_lower
+        for keyword in analytics_keywords
+    ):
         return "analytics"
 
     return None
