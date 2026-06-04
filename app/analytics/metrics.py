@@ -60,10 +60,20 @@ def get_analytics():
             / latency_counts[provider],
             2
         )
+    
+    local_requests = 0
+
+    for metric in request_metrics:
+
+        if metric["provider"] == "ollama":
+            local_requests += 1
+
+    estimated_cost_saved = round(local_requests * 0.02, 2)
 
     return {
         "total_requests": total_requests,
         "provider_usage": provider_usage,
         "average_latency_ms": average_latency,
-        "routing_reasons": routing_reasons
+        "routing_reasons": routing_reasons, 
+        "cost_savings": {"local_requests": local_requests, "estimated_dollars_saved": estimated_cost_saved}
     }

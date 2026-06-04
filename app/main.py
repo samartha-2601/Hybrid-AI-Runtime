@@ -34,9 +34,11 @@ def root():
 @app.post("/generate")
 def generate(request: GenerateRequest):
 
-    provider, routing_reason = route_prompt(
-        request.prompt
-    )
+    routing_decision = route_prompt(request.prompt)
+
+    provider = routing_decision["provider"]
+
+    routing_reason = routing_decision["reason"]
 
     start_time = time.time()
 
@@ -77,8 +79,12 @@ def generate(request: GenerateRequest):
         return {
             "provider_selected": provider,
             "routing_reason": routing_reason,
-            "latency_ms": latency_ms,
+            "deployment": routing_decision["deployment"],
+            "estimated_cost": routing_decision["estimated_cost"],
+            "expected_latency_ms": routing_decision["expected_latency_ms"],
+            "actual_latency_ms": latency_ms,
             "response": result
+            
         }
 
     except Exception as e:
