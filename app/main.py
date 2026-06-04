@@ -21,7 +21,8 @@ from app.tools.tool_router import select_tool
 from app.tools.analytics_tool import analytics_tool
 from app.tools.tool_registry import execute_tool
 
-from app.agents.executor import (execute_step)
+from app.agents.step_router import (execute_step)
+
 
 from app.agents.planner import (
     create_plan,
@@ -29,6 +30,8 @@ from app.agents.planner import (
 )
 
 from app.services.status_service import (get_runtime_status)
+
+
 
 
 from app.analytics.metrics import (
@@ -136,15 +139,13 @@ def run_agent(request: AgentRequest):
 
     for step in steps:
 
-        step_result = execute_step(
-            request.task,
-            step
-        )
+        result = execute_step(step)
 
         step_results.append(
             {
                 "step": step,
-                "result": step_result
+                "tool_used": result["tool"],
+                "result": result["result"]
             }
         )
 
@@ -161,7 +162,20 @@ Plan:
 {plan_text}
 
 Step Results:
-{json.dumps(step_results, indent=2)}
+{step_results}
+
+Important:
+
+Use the actual tool outputs from the
+step results.
+
+Do not invent calculations.
+
+Do not fabricate analytics.
+
+Base your answer only on the
+provided tool results.
+
 
 Tool Selected:
 {selected_tool}
