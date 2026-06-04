@@ -1,4 +1,4 @@
-def route_prompt(prompt: str) -> str:
+def route_prompt(prompt: str):
 
     prompt_lower = prompt.lower()
 
@@ -19,9 +19,9 @@ def route_prompt(prompt: str) -> str:
     ]
 
     if any(keyword in prompt_lower for keyword in coding_keywords):
-        return "openai"
+        return "openai", "coding_task"
 
     if len(prompt) < 100:
-        return "ollama"
+        return "ollama", "short_prompt"
 
-    return "anthropic"
+    return "anthropic", "long_reasoning"

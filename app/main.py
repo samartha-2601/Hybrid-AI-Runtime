@@ -1,3 +1,5 @@
+import time
+
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 
@@ -9,6 +11,10 @@ from app.models.ollama_model import generate_with_ollama
 from app.models.openai_model import generate_with_openai
 from app.models.anthropic_model import generate_with_anthropic
 
+from app.analytics.metrics import (
+    record_metric,
+    request_metrics
+)
 
 load_dotenv()
 
@@ -27,18 +33,28 @@ def root():
 @app.post("/generate")
 def generate(request: GenerateRequest):
 
-    provider = route_prompt(request.prompt)
+    provider, routing_reason = route_prompt(
+        request.prompt
+    )
+
+    start_time = time.time()
 
     try:
 
         if provider == "ollama":
-            result = generate_with_ollama(request.prompt)
+            result = generate_with_ollama(
+                request.prompt
+            )
 
         elif provider == "openai":
-            result = generate_with_openai(request.prompt)
+            result = generate_with_openai(
+                request.prompt
+            )
 
         elif provider == "anthropic":
-            result = generate_with_anthropic(request.prompt)
+            result = generate_with_anthropic(
+                request.prompt
+            )
 
         else:
             raise HTTPException(
@@ -46,8 +62,21 @@ def generate(request: GenerateRequest):
                 detail="Unsupported provider"
             )
 
+        latency_ms = round(
+            (time.time() - start_time) * 1000,
+            2
+        )
+
+        record_metric(
+            provider=provider,
+            routing_reason=routing_reason,
+            latency_ms=latency_ms
+        )
+
         return {
             "provider_selected": provider,
+            "routing_reason": routing_reason,
+            "latency_ms": latency_ms,
             "response": result
         }
 
@@ -56,3 +85,8 @@ def generate(request: GenerateRequest):
             status_code=500,
             detail=str(e)
         )
+
+
+@app.get("/metrics")
+def get_metrics():
+    return request_metrics
