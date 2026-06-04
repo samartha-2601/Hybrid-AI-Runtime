@@ -29,3 +29,18 @@ Task:
         "task": task,
         "plan_text": plan_text
     }
+
+def parse_plan_steps(
+    plan_text: str
+):
+
+    steps = []
+
+    for line in plan_text.split("\n"):
+
+        line = line.strip()
+
+        if line:
+            steps.append(line)
+
+    return steps

@@ -1,4 +1,5 @@
 import time
+import json
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
@@ -17,6 +18,14 @@ from app.agents.planner import create_plan
 from app.tools.tool_router import select_tool
 from app.tools.analytics_tool import analytics_tool
 from app.tools.tool_registry import execute_tool
+
+from app.agents.executor import (execute_step)
+
+from app.agents.planner import (
+    create_plan,
+    parse_plan_steps
+)
+
 
 from app.analytics.metrics import (
     record_metric,
@@ -107,6 +116,24 @@ def run_agent(request: AgentRequest):
 
     plan_text = plan_result["plan_text"]
 
+    steps = parse_plan_steps(plan_text)
+
+    step_results = []
+
+    for step in steps:
+
+        step_result = execute_step(
+            request.task,
+            step
+        )
+
+        step_results.append(
+            {
+                "step": step,
+                "result": step_result
+            }
+        )
+
     selected_tool = select_tool(request.task)
 
     tool_result = execute_tool(selected_tool)
@@ -119,14 +146,20 @@ Task:
 Plan:
 {plan_text}
 
+Step Results:
+{json.dumps(step_results, indent=2)}
+
 Tool Selected:
 {selected_tool}
 
 Tool Output:
 {tool_result}
 
-Follow the plan and provide
-a complete answer.
+Use the step results and tool output
+to create a final answer.
+
+Do not repeat the plan.
+Synthesize the findings.
 """
 
     routing_decision = route_prompt(
@@ -158,6 +191,7 @@ a complete answer.
     return {
     "task": request.task,
     "generated_plan": plan_text,
+    "step_results": step_results,
     "tool_selected": selected_tool,
     "provider_selected": provider,
     "routing_reason": routing_decision["reason"],
