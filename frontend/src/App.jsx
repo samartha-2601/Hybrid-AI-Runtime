@@ -1,5 +1,6 @@
 import AnalyticsCards from "./components/AnalyticsCards";
 import AgentPlayground from "./components/AgentPlayground";
+import RuntimeStatus from "./components/RuntimeStatus";
 
 function App() {
   return (
@@ -7,6 +8,8 @@ function App() {
       <h1>Hybrid AI Runtime Dashboard</h1>
 
       <AnalyticsCards />
+
+      <RuntimeStatus />
 
       <hr />
 

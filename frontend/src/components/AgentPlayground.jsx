@@ -24,95 +24,198 @@ function AgentPlayground() {
 
       <h2>Agent Playground</h2>
 
-      <textarea
-        rows="5"
-        cols="80"
-        value={task}
-        onChange={(e) =>
-          setTask(e.target.value)
-        }
-      />
+      <center>
 
-      <br />
+        <textarea
+          rows="5"
+          cols="80"
+          value={task}
+          onChange={(e) =>
+            setTask(e.target.value)
+          }
+        />
 
-      <button onClick={runAgent}>
-        Run Agent
-      </button>
+        <br />
+
+        <button onClick={runAgent}>
+          Run Agent
+        </button>
+
+      </center>
 
       {result && (
 
         <div
-            style={{
-            marginTop: "30px",
-            textAlign: "left",
-            maxWidth: "1000px",
+          style={{
+            marginTop: "40px",
+            maxWidth: "1100px",
             marginLeft: "auto",
             marginRight: "auto"
-            }}
+          }}
         >
 
-            <h2>Agent Execution Trace</h2>
+          <h2>Agent Execution Trace</h2>
 
-            <div className="card">
+          {/* Execution Summary */}
 
-            <h3>Provider</h3>
+          <div className="execution-summary">
 
-            <p>
+            <div className="summary-card">
+              <h3>Provider</h3>
+
+              <span
+                className={`provider-badge ${result.provider_selected}`}
+              >
                 {result.provider_selected}
-            </p>
+              </span>
 
-            <h3>Tool Selected</h3>
+            </div>
+
+            <div className="summary-card">
+              <h3>Tool</h3>
+
+              <p>
+                {result.tool_selected}
+              </p>
+
+            </div>
+
+            <div className="summary-card">
+              <h3>Deployment</h3>
+
+              <p>
+                {result.deployment}
+              </p>
+
+            </div>
+
+            <div className="summary-card">
+              <h3>Cost</h3>
+
+              <p>
+                ${result.estimated_cost}
+              </p>
+
+            </div>
+
+          </div>
+
+          {/* Routing Card */}
+
+          <div className="routing-card">
+
+            <h3>Routing Decision</h3>
 
             <p>
-                {result.tool_selected}
+              Reason:
+              {" "}
+              <strong>
+                {result.routing_reason}
+              </strong>
             </p>
+
+            <p>
+              Deployment:
+              {" "}
+              <strong>
+                {result.deployment}
+              </strong>
+            </p>
+
+          </div>
+
+          {/* Plan */}
+
+          <div className="card">
 
             <h3>Generated Plan</h3>
 
-            <pre>
-                {result.generated_plan}
-            </pre>
+            <div className="plan-section">
+
+              {
+                result.generated_plan
+                  ?.split("\n")
+                  .filter(
+                    step => step.trim()
+                  )
+                  .map(
+                    (step, index) => (
+
+                      <div
+                        key={index}
+                        className="plan-step"
+                      >
+                        ✅ {step}
+                      </div>
+
+                    )
+                  )
+              }
+
+            </div>
+
+          </div>
+
+          {/* Step Results */}
+
+          <div className="card">
 
             <h3>Step Results</h3>
 
             {
-                result.step_results?.map(
-                    (item, index) => (
+              result.step_results?.map(
+                (item, index) => (
+
+                  <details
+                    key={index}
+                    className="step-card"
+                  >
+
+                    <summary>
+                      Step {index + 1}
+                    </summary>
 
                     <div
-                        key={index}
-                        className="step-card"
+                      className="step-content"
                     >
 
-                        <h4>
-                        Step {index + 1}
-                        </h4>
-
-                        <p>
+                      <h4>
                         {item.step}
-                        </p>
+                      </h4>
 
-                        <pre>
+                      <pre>
                         {item.result}
-                        </pre>
+                      </pre>
 
                     </div>
 
-                    )
+                  </details>
+
                 )
-                }
+              )
+            }
+
+          </div>
+
+          {/* Final Response */}
+
+          <div className="card">
 
             <h3>Final Response</h3>
 
             <div className="response-card">
+
+              <pre>
                 {result.response}
-            </div>
+              </pre>
 
             </div>
+
+          </div>
 
         </div>
 
-        )}
+      )}
 
     </div>
   );
