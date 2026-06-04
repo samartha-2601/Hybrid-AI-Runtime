@@ -184,8 +184,16 @@ function AgentPlayground() {
                       </h4>
 
                       <pre>
-                        {item.result}
-                      </pre>
+                        {
+                            typeof item.result === "object"
+                            ? JSON.stringify(
+                                item.result,
+                                null,
+                                2
+                                )
+                            : item.result
+                        }
+                        </pre>
 
                     </div>
 
