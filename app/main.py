@@ -1,6 +1,8 @@
 import time
 import json
 
+from fastapi.middleware.cors import CORSMiddleware
+
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 
@@ -26,6 +28,8 @@ from app.agents.planner import (
     parse_plan_steps
 )
 
+from app.services.status_service import (get_runtime_status)
+
 
 from app.analytics.metrics import (
     record_metric,
@@ -37,6 +41,16 @@ load_dotenv()
 
 app = FastAPI(
     title="Hybrid AI Runtime"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
@@ -208,3 +222,8 @@ def get_metrics():
 @app.get("/analytics")
 def analytics():
     return get_analytics()
+
+@app.get("/status")
+def runtime_status():
+
+    return get_runtime_status()
